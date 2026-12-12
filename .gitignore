@@ -1,0 +1,10 @@
+*.o
+*.so
+*.elf
+*.bin
+*.ifs
+*.efs
+*.jxe
+__pycache__/
+*.pyc
+.DS_Store
