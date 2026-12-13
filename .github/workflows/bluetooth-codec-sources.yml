@@ -1,0 +1,30 @@
+name: Bluetooth codec source collection
+on:
+  push:
+    branches: [btstack-qnx-port]
+    paths: ['.github/workflows/bluetooth-codec-sources.yml']
+  workflow_dispatch:
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Fetch source snapshots and record revisions
+        shell: bash
+        run: |
+          mkdir sources
+          cd sources
+          for spec in 'fdk-aac mstorsjo/fdk-aac' 'libopenaptx pali/libopenaptx' 'libldac-dec cfint/libldac-dec' 'bluez-alsa arkq/bluez-alsa' 'liblc3 google/liblc3' 'esp32-a2dp-sink cfint/esp32-a2dp-sink' 'opus xiph/opus'; do
+            read -r name repo <<< "$spec"
+            if GIT_TERMINAL_PROMPT=0 git clone --depth 1 "https://github.com/$repo.git" "$name"; then
+              git -C "$name" rev-parse HEAD >> "$name.revision"
+              tar --exclude=.git -czf "$name.tar.gz" "$name"
+              rm -rf "$name"
+            else
+              echo "$name failed" >> failures.txt
+            fi
+          done
+          sha256sum *.tar.gz > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bluetooth-codec-sources
+          path: sources/
