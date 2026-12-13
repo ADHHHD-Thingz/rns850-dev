@@ -1,0 +1,22 @@
+name: Portable toolchain recovery
+on:
+  push:
+    paths: ['.github/workflows/portable-toolchain-recovery.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          sudo apt-get update
+          mkdir -p packages
+          cd packages
+          apt-get download qemu-user-static binutils-sh4-linux-gnu gcc-sh4-linux-gnu g++-sh4-linux-gnu gdb-multiarch libc6-dev-sh4-cross linux-libc-dev-sh4-cross
+          sha256sum *.deb > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portable-toolchain-packages
+          path: packages/
+          retention-days: 7
