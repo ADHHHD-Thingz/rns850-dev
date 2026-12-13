@@ -1,0 +1,35 @@
+name: Fetch pinned BTstack source
+on:
+  push:
+    branches:
+      - btstack-qnx-port
+    paths:
+      - .github/workflows/fetch-btstack.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch upstream BTstack at reviewed commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          commit=80847419689c627717684551d3dde0e8c47299cf
+          git init btstack
+          git -C btstack remote add origin https://github.com/bluekitchen/btstack.git
+          git -C btstack fetch --depth=1 origin "$commit"
+          git -C btstack checkout --detach FETCH_HEAD
+          test "$(git -C btstack rev-parse HEAD)" = "$commit"
+          git -C btstack archive --format=tar.gz --prefix=btstack/ HEAD > btstack-${commit}.tar.gz
+          sha256sum btstack-${commit}.tar.gz > btstack-${commit}.tar.gz.sha256
+          git -C btstack status --short
+      - name: Upload source snapshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: btstack-8084741-source
+          path: |
+            btstack-80847419689c627717684551d3dde0e8c47299cf.tar.gz
+            btstack-80847419689c627717684551d3dde0e8c47299cf.tar.gz.sha256
+          retention-days: 7
