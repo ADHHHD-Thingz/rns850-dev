@@ -1,0 +1,22 @@
+name: Portable toolchain dependencies
+on:
+  push:
+    paths: ['.github/workflows/portable-toolchain-dependencies.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          sudo apt-get update
+          mkdir -p packages
+          cd packages
+          apt-get download gcc-13-sh4-linux-gnu g++-13-sh4-linux-gnu cpp-13-sh4-linux-gnu libc6-sh4-cross libgcc-13-dev-sh4-cross libstdc++-13-dev-sh4-cross libgcc-s1-sh4-cross libstdc++6-sh4-cross libpython3.12 libpython3.12-stdlib libpython3.12-minimal libbabeltrace1 libdebuginfod1t64 libipt2 libsource-highlight4t64 libboost-regex1.83.0t64 liblzo2-2 lzop zstd squashfs-tools device-tree-compiler
+          sha256sum *.deb > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portable-toolchain-extra
+          path: packages/
+          retention-days: 7
