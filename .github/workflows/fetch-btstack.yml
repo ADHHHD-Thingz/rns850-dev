@@ -24,12 +24,14 @@ jobs:
           test "$(git -C btstack rev-parse HEAD)" = "$commit"
           git -C btstack archive --format=tar.gz --prefix=btstack/ HEAD > btstack-${commit}.tar.gz
           sha256sum btstack-${commit}.tar.gz > btstack-${commit}.tar.gz.sha256
+          tar -czf btstack-dotgit.tar.gz -C btstack .git
           git -C btstack status --short
-      - name: Upload source snapshot
+      - name: Upload source snapshot and shallow git metadata
         uses: actions/upload-artifact@v4
         with:
           name: btstack-8084741-source
           path: |
             btstack-80847419689c627717684551d3dde0e8c47299cf.tar.gz
             btstack-80847419689c627717684551d3dde0e8c47299cf.tar.gz.sha256
+            btstack-dotgit.tar.gz
           retention-days: 7
