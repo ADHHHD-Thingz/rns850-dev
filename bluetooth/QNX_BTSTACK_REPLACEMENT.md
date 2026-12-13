@@ -144,3 +144,22 @@ The replacement must be split into layers; do not substitute a single btmedia pr
 5. Replace raw file audio sinks with the MME/AOI/DSP stream path.
 
 No changes to stock firmware binaries, PSS startup, UART ownership, or controller PSKEYs are part of this baseline commit.
+
+
+## Additional verified BSS/audio findings
+
+The BSS binary contains 805 unique BSS_-prefixed strings. These include command/event names, enums, status values and error labels; they are not 805 callable functions. Major groups include GAP (142), AVRCP (185), A2DP (76), PBAP (37), OBEX (28), SPPCRD (27), MAP (26), BTHS (25), PBFTP (22), IRMC (22), HFP (20), HSPGW (16), SAP (11), FBUS (12), OPP-family (47 combined), DUN-family and PAN-family operations. A separate inventory file records the principal command families.
+
+The BSS service's undefined imports include StarRec_PAL_AudioOut_Write, StarRec_PAL_Audio_InitImplementation, MediaStreamOut_Write, MediaStreamOut_Close, MediaStreamOut_Trigger and MediaStreamIn_Stop. The PSS configuration also sets A2DP sink/source connection limits to one each, disables internal SBC encoder/decoder, specifies external codec IDs, and defines AudioSink1/AudioSource1 stream buffers. This is direct evidence that the replacement must preserve the PSS audio/media stream contract, not merely produce decoded PCM.
+
+## Further source-level defects in the existing btmedia.c
+
+- The AAC sink endpoint is advertised even though the application has no AAC decoder/output path; it only writes payload bytes to aac.raw. Disable AAC advertisement until a validated decoder is integrated.
+- The SBC endpoint is dereferenced without checking whether a2dp_sink_create_stream_endpoint returned NULL.
+- read_cfg does not trim whitespace, validate numeric ranges/conversion errors, or bound device-path allocation.
+- AVRCP title/artist/album copies use peer-provided lengths with no destination-capacity clamp and no guaranteed NUL terminator; publish_nowplaying later treats these arrays as C strings.
+- Cover-art packet handling does not validate event packet lengths, impose a maximum file size, or validate image content before publishing it.
+- The A2DP media handler assumes fixed 12-byte RTP plus one-byte SBC header and does not validate RTP/SBC flags, frame count or fragmented SBC payloads.
+- The target-side AVRCP handler remains a stub, so volume and remote-control behaviour is incomplete.
+
+These defects should be fixed in the application after the archive's BTstack API version is matched to the pinned upstream source. Do not mix current upstream headers with an unverified older static archive.
