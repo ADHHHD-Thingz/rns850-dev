@@ -1,0 +1,40 @@
+name: Recover analysis tools
+on:
+  push:
+    paths: ['.github/workflows/recover-analysis-tools.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - run: |
+          mkdir -p output
+          tar -C "$JAVA_HOME" -czf output/jdk25.tar.gz .
+          split -b 100M output/jdk25.tar.gz output/jdk25.part-
+          rm output/jdk25.tar.gz
+          curl -fL --retry 3 https://api.github.com/repos/rizinorg/rizin/releases/latest -o output/rizin-release.json
+          curl -fL --retry 3 https://api.github.com/repos/radareorg/radare2/releases/latest -o output/radare2-release.json
+          python3 - <<'PY'
+          import json, urllib.request, pathlib
+          for name in ('rizin','radare2'):
+              data=json.load(open('output/'+name+'-release.json'))
+              assets=data['assets']
+              choices=[a for a in assets if any(t in a['name'].lower() for t in ('x86_64','amd64','x64')) and any(t in a['name'].lower() for t in ('linux','static','deb')) and a['name'].endswith(('.tar.gz','.tar.xz','.deb','.zip')) and 'debug' not in a['name'].lower()]
+              choices.sort(key=lambda a: ('static' not in a['name'].lower(), 'linux' not in a['name'].lower()))
+              if choices:
+                  a=choices[0]
+                  urllib.request.urlretrieve(a['browser_download_url'], 'output/'+a['name'])
+          PY
+          sha256sum output/* > SHA256SUMS
+          mv SHA256SUMS output/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: analysis-tool-dependencies
+          path: output/
+          retention-days: 7
