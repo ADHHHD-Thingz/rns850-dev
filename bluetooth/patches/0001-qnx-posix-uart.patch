@@ -1,27 +1,34 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 Subject: [PATCH] platform: add initial QNX Neutrino compatibility to POSIX H4 port
 
-This is a candidate patch for the pinned BTstack upstream revision.
-It has not yet been compiled against the user's QNX 6.3.2 SDK.
+Candidate patch for BTstack upstream master 80847419689c627717684551d3dde0e8c47299cf.
+Not yet compiled against the target QNX 6.3.2 SDK.
 
 --- a/platform/posix/btstack_run_loop_posix.c
 +++ b/platform/posix/btstack_run_loop_posix.c
-@@ -55,7 +55,7 @@
- #include <stdio.h>
- #include <stdlib.h>
+@@ -58,1 +58,1 @@
 -#include <sys/errno.h>
 +#include <errno.h>
- #include <sys/select.h>
- #include <sys/time.h>
- #include <time.h>
 --- a/platform/posix/btstack_uart_posix.c
 +++ b/platform/posix/btstack_uart_posix.c
-@@ -282,11 +282,19 @@ static void btstack_uart_posix_set_flowcontrol_option(struct termios * toptions, int flowcontrol){
+@@ -182,3 +182,6 @@ static int btstack_uart_posix_set_baudrate(uint32_t baudrate){
+ #ifndef __APPLE__
+
 +#ifdef __QNXNTO__
-+    /*
-+     * QNX Neutrino exposes hardware input/output flow control as separate
-+     * termios flags. The RNS850 UART needs both directions enabled.
-+     */
++    speed_t brate = (speed_t) baudrate;
++#else
+     speed_t brate = baudrate; // let you override switch below if needed
+@@ -230,6 +233,7 @@ static int btstack_uart_posix_set_baudrate(uint32_t baudrate){
+         default:
+             log_error("can't set baudrate %dn", baudrate );
+             return -1;
+     }
++#endif
+     cfsetospeed(&btstack_uart_block_termios, brate);
+     cfsetispeed(&btstack_uart_block_termios, brate);
+@@ -282,8 +286,17 @@ static void btstack_uart_posix_set_flowcontrol_option(struct termios * toptions, int flowcontrol){
++#ifdef __QNXNTO__
++    /* QNX uses separate hardware input/output flow-control flags. */
 +    if (flowcontrol) {
 +        toptions->c_cflag |= (IHFLOW | OHFLOW);
 +    } else {
@@ -37,23 +44,3 @@ It has not yet been compiled against the user's QNX 6.3.2 SDK.
      }
 +#endif
  }
-@@ -190,7 +198,13 @@ static int btstack_uart_posix_set_baudrate(uint32_t baudrate){
- #ifndef __APPLE__
- 
-+#ifdef __QNXNTO__
-+    /*
-+     * QNX termios accepts the requested numeric baud in speed_t.
-+     * tcsetattr() is the point at which the target driver can reject an
-+     * unsupported rate. Confirm 1843200 on the actual FPGA UART first.
-+     */
-+    speed_t brate = (speed_t) baudrate;
-+#else
-     speed_t brate = baudrate; // let you override switch below if needed
-     switch(baudrate) {
-@@ -216,6 +230,7 @@ static int btstack_uart_posix_set_baudrate(uint32_t baudrate){
-             return -1;
-     }
-+#endif
-     cfsetospeed(&btstack_uart_block_termios, brate);
-     cfsetispeed(&btstack_uart_block_termios, brate);
- #endif
