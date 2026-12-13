@@ -1,0 +1,24 @@
+name: QNX i386 runtime
+on:
+  push:
+    branches: [btstack-qnx-port]
+    paths: ['.github/workflows/qnx-i386-runtime.yml']
+permissions:
+  contents: read
+jobs:
+  packages:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update
+          mkdir runtime
+          cd runtime
+          apt-get download libc6:i386 libgcc-s1:i386 libstdc++6:i386 zlib1g:i386
+          sha256sum *.deb > SHA256SUMS
+          for f in *.deb; do dpkg-deb -I "$f"; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qnx-i386-runtime
+          path: runtime/
+          if-no-files-found: error
