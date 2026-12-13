@@ -1,0 +1,23 @@
+PSS_service_or_profile,BTstack_support_assessment,Replacement_work
+RFCOMM,Supported protocol,Map BSS RFCOMM API semantics and service registration
+BTHS,Not equivalent by name,Determine exact BSS service contract and map to HFP/HSP or custom RFCOMM
+FBUS_RFCOMM,Custom protocol over RFCOMM,Implement FBUS framing/state machine if still required
+FBUS_L2CAP,Custom protocol over L2CAP,Implement FBUS L2CAP transport if still required
+HFPGW/HSPGW,Potential HFP/HSP role overlap,Confirm role and call-control semantics against PSS BSS API
+IrMC/IRMC,Not listed as a native BTstack profile,Implement IrMC over OBEX/GOEP or retain bridge
+SDAP,SDP exists but PSS SDAP wrapper differs,Map service discovery requests and response structures
+SAP,Not listed as a native BTstack profile,Implement SIM Access Profile or retain stock path
+SPPCRD/SPP,SPP/RFCOMM support exists; SPPCRD is OEM-specific,Reimplement proprietary channel semantics and sniff-mode controls
+A2DP sink,Supported,Match OEM SBC codec configuration and audio routing
+A2DP source,Supported,Match source/sink role selection and audio routing
+AVRCP CT/TG,Supported,Implement CT/TG roles and OEM notification semantics
+AVRCP browsing/cover art,Supported,Map all BSS browse commands and cover-art lifecycle
+HFP,Supported,Preserve SCO/PCM audio path and call state API
+PBAP/PBAP_21,Supported profile family,Confirm client/server role and PBAP 2.1 interoperability
+MAP,Supported profile family,Map messages/notification APIs
+OPP,Supported profile family,Map push/pull server/client APIs
+PAN/NAP/PANU,Supported profile family,Confirm which PSS roles are enabled in this vehicle
+DUN/DUNGW,No direct named profile guarantee,Implement DUN over RFCOMM or retain modem gateway
+PBFTP,Not listed as a native profile,Determine whether this is PBAP/OBEX extension or OEM service
+OBEX/GOEP,Supported protocol family,Map PSS message/chunk/abort behaviour
+GAP/SDP,Supported core protocols,Map PSS pairing/trust/history and diagnostic API
