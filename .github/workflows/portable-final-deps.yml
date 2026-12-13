@@ -1,0 +1,24 @@
+name: Portable final dependencies
+on:
+  push:
+    paths: ['.github/workflows/portable-final-deps.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          sudo apt-get update
+          mkdir -p output
+          sudo apt-get -y --download-only -o Dir::Cache::archives="$PWD/output" -o Dir::State::status=/dev/null install gdb-multiarch gcc-sh4-linux-gnu g++-sh4-linux-gnu binutils-sh4-linux-gnu libc6-dev-sh4-cross lzop zstd squashfs-tools device-tree-compiler
+          sudo rm -rf output/partial output/lock
+          curl -fL --retry 3 https://github.com/radareorg/radare2/releases/download/6.2.6/radare2_6.2.6_amd64.deb -o output/radare2_6.2.6_amd64.deb
+          cd output
+          sha256sum *.deb > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portable-final-deps
+          path: output/
+          retention-days: 7
